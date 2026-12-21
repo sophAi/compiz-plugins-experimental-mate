@@ -1,6 +1,6 @@
 # Compiz Plugins Experimental for Linux Mint MATE
 
-專為 **Linux Mint 22.3 MATE**（基於 Ubuntu 24.04 Noble、Compiz 0.9.14.2 核心）打造的 Compiz 實驗性與經典 3D 特效外掛整合專案。
+專為 **Linux Mint 27 MATE**（基於 Ubuntu 26.04 Resolute、Compiz 0.9.14.2 核心，亦相容 Linux Mint 22.x / Ubuntu 24.04）打造的 Compiz 實驗性與經典 3D 特效外掛整合專案。
 
 本專案整合了經典的 `compiz-plugins-experimental` 與現代 Compiz 0.9.x C++ 架構的 `compiz_elements`，解決了長年以來在 Compiz 0.9 系列上貼圖無法載入、顯示清單衝突、CCSM 卡死、GSettings Schemas 遺失等重大 Bug，並提供開箱即用的一鍵編譯與 DEB 打包腳本。
 
@@ -42,7 +42,7 @@
 
 ## 🛡️ 系統衝突保護 (Excluded System Plugins)
 
-為保護 Linux Mint 22.3 系統穩定性，避免 `dpkg` 覆蓋系統既有套件檔案，本套件**嚴格排除了**下列 4 個官方 `compiz-plugins` 已自帶的外掛：
+為保護 Linux Mint 27 / Ubuntu 26.04 系統穩定性，避免 `dpkg` 覆蓋系統既有套件檔案，本套件**嚴格排除了**下列 4 個官方 `compiz-plugins` 已自帶的外掛：
 - `animationplus`
 - `animationsim`
 - `freewins`
@@ -86,6 +86,11 @@
 9. **修復 CCSM 設定文字欄位被左側過濾器鎖死/奪取焦點問題（Fcitx5 / GTK3 相容性修補）**：
    - **問題成因**：CCSM 的 `PluginPage` 原本將 `size-allocate` 事件無條件連線至 `ResetFocus`（呼叫 `self.FilterEntry.grab_focus()`），導致在 Linux Mint GTK3 環境下點選文字輸入框（如「預設圖示」`default_icon`）時，因輸入法框架（如 Fcitx5）啟動或元件重繪發出 `size-allocate`，游標被強制吸回左側「過濾器」搜尋框中而無法編輯設定。
    - **自動修復機制**：在 deb 套件的 `postinst` 中自動套用保護判斷（僅在焦點本就處於過濾器內時才重置焦點 `if self.FilterEntry.is_focus():`），安裝套件後即刻解決 CCSM 無法修改文字設定欄位之問題，並在 `postrm` 移除套件時支援乾淨復原。
+10. **適配 Linux Mint 27 / Ubuntu 26.04 Resolute（CMake 4.x / GCC 15.2 / Boost 1.90）建置系統**：
+    - **改採系統標準開發路徑**：移除 `cmake/CompizDefaults.cmake`、`build_deb.sh` 與 7 個外掛 `CMakeLists.txt` 中過時的 `/tmp/compiz-dev-sysroot` 路徑，統一使用系統安裝之 `compiz-dev` 標頭檔與 XSLT 工具。
+    - **修正 CMake 4.x 建置錯誤**：在 `src/elements/CMakeLists.txt` 的 `compiz_add_plugins_in_folder` 前加上 `unset (COMPIZ_CURRENT_SOURCES_ADDS)`，防止 `autumn`、`bubbles`、`fireflies`、`snow`、`stars` 子外掛繼承 `org.compiz.elements.gschema.xml` 導致 CMake 找不到來源檔而失敗。
+    - **避免使用者環境干擾打包工具**：於 `build_deb.sh` 開頭優先排列系統標準 `PATH`（`/usr/bin`），避免 Anaconda 等使用者環境中的舊版 `glib-compile-schemas` 蓋過系統版本。
+    - **更新套件 ABI 與版本**：將 `debian/control` 的 ABI 相依更新為 `compiz-core-abiversion-20180221`（套件版本 `2:0.8.18-5+mint27`），並以 GCC 15.2 / Boost 1.90 重新編譯全部 12 個 C++ 外掛。
 
 ---
 
@@ -124,7 +129,7 @@ cd compiz-plugins-experimental-mate
 
 ```bash
 ./build_deb.sh
-sudo dpkg -i compiz-plugins-experimental_0.8.18-4+mint22.3_amd64.deb
+sudo dpkg -i compiz-plugins-experimental_0.8.18-5+mint27_amd64.deb
 ```
 
 ---
@@ -157,7 +162,8 @@ sudo dpkg -i compiz-plugins-experimental_0.8.18-4+mint22.3_amd64.deb
 - `g++` (支援 C++14/C++17)
 - `compiz-dev` / Compiz 0.9.14 標頭檔
 - `libgl-dev`, `libglew-dev`, `libglu1-mesa-dev`
-- `libboost-all-dev`
+- `libcurl4-openssl-dev`
+- `libboost-dev`, `libboost-serialization-dev`（或 `libboost-all-dev`）
 - `xsltproc`
 - `libglib2.0-bin` (`glib-compile-schemas`)
 

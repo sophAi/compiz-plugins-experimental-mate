@@ -3,14 +3,18 @@
 # Script: build_deb.sh
 # Project: compiz-plugins-experimental-mate
 # Description: Automated build & packaging script for Compiz Reloaded / Experimental
-#              plugins on Linux Mint 22.3 MATE (Compiz 0.9.14.2 / Ubuntu 24.04 Noble base).
+#              plugins on Linux Mint 27 MATE (Compiz 0.9.14.2 / Ubuntu 26.04 Resolute base).
 # ==============================================================================
 
 set -euo pipefail
 
+# Prioritize standard system directories so tools like glib-compile-schemas
+# are not shadowed by user environments (e.g. Anaconda).
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG_NAME="compiz-plugins-experimental"
-PKG_VERSION="0.8.18-4+mint22.3"
+PKG_VERSION="0.8.18-5+mint27"
 PKG_ARCH="amd64"
 OUTPUT_DEB="${SCRIPT_DIR}/${PKG_NAME}_${PKG_VERSION}_${PKG_ARCH}.deb"
 STAGING_DIR="/tmp/compiz-mate-deb-staging-$$"
@@ -58,7 +62,7 @@ done
 
 echo "=========================================================="
 echo "  Compiz Experimental Plugins Package Builder for MATE"
-echo "  Target: Linux Mint 22.3 MATE (Compiz 0.9.14.2)"
+echo "  Target: Linux Mint 27 MATE (Compiz 0.9.14.2 / Ubuntu 26.04 Resolute base)"
 echo "=========================================================="
 echo "Package Name    : ${PKG_NAME}"
 echo "Package Version : ${PKG_VERSION}"
@@ -79,7 +83,7 @@ done
 # 2. Build elements from source if requested
 if [ "$BUILD_FROM_SOURCE" = true ]; then
     echo "[2/6] Compiling plugins from source..."
-    export PKG_CONFIG_PATH="/tmp/compiz-dev-sysroot/usr/lib/x86_64-linux-gnu/pkgconfig:/tmp/compiz-dev-sysroot/usr/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+    export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
     echo "  -> Compiling elements and subplugins..."
     ELEMENTS_SRC="${SCRIPT_DIR}/src/elements"
@@ -91,7 +95,7 @@ if [ "$BUILD_FROM_SOURCE" = true ]; then
     cmake .. \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_MODULE_PATH="${SCRIPT_DIR}/cmake" \
-        -DCMAKE_PREFIX_PATH="/tmp/compiz-dev-sysroot/usr;/usr;${SCRIPT_DIR}/cmake" \
+        -DCMAKE_PREFIX_PATH="/usr;${SCRIPT_DIR}/cmake" \
         -D_compiz_def_macro="${SCRIPT_DIR}/cmake" \
         -DCOMPIZ_PLUGIN_INSTALL_TYPE=local
     
@@ -116,7 +120,7 @@ if [ "$BUILD_FROM_SOURCE" = true ]; then
             cmake .. \
                 -DCMAKE_INSTALL_PREFIX=/usr \
                 -DCMAKE_MODULE_PATH="${SCRIPT_DIR}/cmake" \
-                -DCMAKE_PREFIX_PATH="/tmp/compiz-dev-sysroot/usr;/usr;${SCRIPT_DIR}/cmake" \
+                -DCMAKE_PREFIX_PATH="/usr;${SCRIPT_DIR}/cmake" \
                 -D_compiz_def_macro="${SCRIPT_DIR}/cmake" \
                 -DCOMPIZ_PLUGIN_INSTALL_TYPE=local
             make -j"$(nproc)"

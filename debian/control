@@ -1,11 +1,11 @@
 Package: compiz-plugins-experimental
-Version: 2:0.8.18-4+mint22.3
+Version: 2:0.8.18-5+mint27
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Compiz Maintainers <compiz-team@lists.debian.org>
 Installed-Size: 23448
-Depends: libc6 (>= 2.38), libcairo2 (>= 1.2.4), libcurl4t64 | libcurl4 (>= 7.16.2), libgcc-s1 (>= 3.0), libgl1, libglew2.2 (>= 2.2.0), libglu1-mesa | libglu1, libstdc++6 (>= 5), libx11-6, libxext6, libxss1, compiz-core-abiversion-20180927 | compiz-core (>= 1:0.9)
+Depends: libc6 (>= 2.38), libcairo2 (>= 1.2.4), libcurl4t64 | libcurl4 (>= 7.16.2), libgcc-s1 (>= 3.0), libgl1, libglew2.2 (>= 2.2.0), libglu1-mesa | libglu1, libstdc++6 (>= 5), libx11-6, libxext6, libxss1, compiz-core-abiversion-20180221 | compiz-core (>= 1:0.9)
 Recommends: compiz-plugins-main, compiz-plugins-extra
 Suggests: compizconfig-settings-manager
 Homepage: https://gitlab.com/compiz/compiz-plugins-experimental
@@ -26,4 +26,4 @@ Description: Compiz Reloaded plugins - "unsupported" experimental collection
  Excludes plugins already provided by system's compiz-plugins (animationplus,
  animationsim, freewins, wizard) to prevent overwriting system files.
  .
- Built for Linux Mint 22.3 (Noble) with GCC 14 compatibility fixes.
+ Built for Linux Mint 27 (Resolute) with GCC 15 compatibility fixes.
